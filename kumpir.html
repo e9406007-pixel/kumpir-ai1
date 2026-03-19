@@ -2,9 +2,12 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Kumpir AI</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #07090f;
@@ -21,66 +24,94 @@
     --text: #eef2ff;
     --text2: #8892aa;
     --text3: #4a5268;
-    --glow: 0 0 40px rgba(59,130,246,0.15);
+    --glow: 0 0 30px rgba(59,130,246,0.12);
+    --header-h: 54px;
+    --input-h: 70px;
     --sidebar-w: 220px;
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .light {
+    --bg: #f0f4ff;
+    --surface: #ffffff;
+    --surface2: #e8eef8;
+    --surface3: #dde5f5;
+    --border: rgba(0,0,0,0.08);
+    --text: #1a1f36;
+    --text2: #5a6180;
+    --text3: #9aa0b8;
+  }
 
-  body {
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
     font-family: 'DM Sans', sans-serif;
     background: var(--bg);
     color: var(--text);
-    height: 100vh;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
+    transition: background 0.3s, color 0.3s;
   }
 
   body::before {
     content: '';
     position: fixed; inset: 0;
     background:
-      radial-gradient(ellipse 55% 40% at 15% 8%, rgba(59,130,246,0.1) 0%, transparent 65%),
-      radial-gradient(ellipse 45% 45% at 85% 85%, rgba(167,139,250,0.07) 0%, transparent 60%),
-      radial-gradient(ellipse 35% 35% at 65% 15%, rgba(52,211,153,0.05) 0%, transparent 60%);
+      radial-gradient(ellipse 55% 40% at 15% 8%, rgba(59,130,246,0.08) 0%, transparent 65%),
+      radial-gradient(ellipse 45% 45% at 85% 85%, rgba(167,139,250,0.06) 0%, transparent 60%);
     pointer-events: none; z-index: 0;
+  }
+
+  .light body::before { display: none; }
+
+  /* ── APP SHELL ── */
+  .shell {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    height: 100dvh;
+    position: relative;
+    z-index: 1;
   }
 
   /* ── HEADER ── */
   header {
-    position: relative; z-index: 100;
+    height: var(--header-h);
     display: flex; align-items: center; justify-content: space-between;
-    padding: 13px 20px;
+    padding: 0 16px;
     border-bottom: 1px solid var(--border);
-    background: rgba(7,9,15,0.9);
-    backdrop-filter: blur(24px);
+    background: rgba(7,9,15,0.88);
+    backdrop-filter: blur(20px);
     flex-shrink: 0;
+    z-index: 100;
   }
 
-  .header-left { display: flex; align-items: center; gap: 12px; }
+  .light header { background: rgba(240,244,255,0.92); }
+
+  .header-left { display: flex; align-items: center; gap: 10px; }
 
   .menu-btn {
-    display: none;
+    width: 36px; height: 36px;
     background: none; border: none; cursor: pointer;
-    color: var(--text2); font-size: 20px; padding: 4px;
-    border-radius: 8px; transition: all 0.2s;
+    color: var(--text2); font-size: 20px;
+    border-radius: 9px; display: flex; align-items: center; justify-content: center;
+    transition: all 0.18s;
   }
-  .menu-btn:hover { background: var(--surface2); color: var(--text); }
+  .menu-btn:hover, .menu-btn:active { background: var(--surface2); color: var(--text); }
 
   .logo {
     font-family: 'Syne', sans-serif; font-weight: 800;
-    font-size: 20px; letter-spacing: -0.5px;
-    display: flex; align-items: center; gap: 9px;
+    font-size: 19px; letter-spacing: -0.4px;
+    display: flex; align-items: center; gap: 8px;
   }
 
   .logo-icon {
-    width: 32px; height: 32px;
+    width: 30px; height: 30px;
     background: linear-gradient(135deg, var(--accent), var(--accent2));
-    border-radius: 9px;
+    border-radius: 8px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 16px;
-    box-shadow: 0 0 20px rgba(59,130,246,0.4);
+    font-size: 15px;
+    box-shadow: 0 0 18px rgba(59,130,246,0.4);
+    flex-shrink: 0;
   }
 
   .logo-text span {
@@ -88,183 +119,203 @@
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
 
-  .header-status {
-    display: flex; align-items: center; gap: 6px;
-    font-size: 11.5px; color: var(--text2); font-weight: 500;
+  .header-right { display: flex; align-items: center; gap: 8px; }
+
+  .status-pill {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; color: var(--text2);
+    padding: 4px 10px; border-radius: 20px;
+    background: var(--surface2); border: 1px solid var(--border);
   }
 
   .status-dot {
-    width: 7px; height: 7px;
+    width: 6px; height: 6px;
     background: var(--accent3); border-radius: 50%;
     animation: pulse 2s ease-in-out infinite;
-    box-shadow: 0 0 8px var(--accent3);
   }
 
   @keyframes pulse {
     0%,100% { opacity:1; transform:scale(1); }
-    50% { opacity:0.5; transform:scale(0.8); }
+    50% { opacity:0.5; transform:scale(0.75); }
   }
 
-  /* ── LAYOUT ── */
-  .app {
-    display: flex; flex: 1; overflow: hidden;
-    position: relative; z-index: 1;
+  /* ── BODY ── */
+  .body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    position: relative;
   }
 
   /* ── SIDEBAR ── */
   .sidebar {
-    width: var(--sidebar-w); flex-shrink: 0;
+    width: var(--sidebar-w);
+    flex-shrink: 0;
     border-right: 1px solid var(--border);
-    background: rgba(7,9,15,0.75);
+    background: rgba(7,9,15,0.7);
     backdrop-filter: blur(20px);
     display: flex; flex-direction: column;
-    padding: 14px 10px; gap: 4px;
-    transition: transform 0.25s ease;
+    padding: 12px 10px;
+    gap: 3px;
+    overflow-y: auto;
+    transition: transform 0.26s cubic-bezier(0.4,0,0.2,1);
     z-index: 50;
   }
 
+  .light .sidebar { background: rgba(240,244,255,0.85); }
+
   .sidebar-label {
-    font-size: 10px; font-weight: 700; letter-spacing: 1.8px;
+    font-size: 9.5px; font-weight: 700; letter-spacing: 1.8px;
     text-transform: uppercase; color: var(--text3);
-    padding: 8px 10px 6px; font-family: 'Syne', sans-serif;
+    padding: 8px 10px 5px; font-family: 'Syne', sans-serif;
   }
 
   .section-btn {
-    display: flex; align-items: center; gap: 10px;
-    padding: 10px 12px; border-radius: 11px;
+    display: flex; align-items: center; gap: 9px;
+    padding: 9px 11px; border-radius: 10px;
     border: 1px solid transparent; background: transparent;
     color: var(--text2); cursor: pointer;
-    font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 500;
-    transition: all 0.18s; text-align: left; width: 100%;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+    transition: all 0.16s; text-align: left; width: 100%;
+    white-space: nowrap;
   }
 
   .section-btn:hover { background: var(--surface2); color: var(--text); border-color: var(--border); }
   .section-btn.active { background: var(--surface2); border-color: var(--border); color: var(--text); }
-  .section-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+  .section-icon { font-size: 15px; width: 18px; text-align: center; flex-shrink: 0; }
 
   .section-btn.active[data-section="genel"]    { border-left: 3px solid var(--accent); }
   .section-btn.active[data-section="matematik"]{ border-left: 3px solid var(--accent4); }
   .section-btn.active[data-section="planlama"] { border-left: 3px solid var(--accent3); }
   .section-btn.active[data-section="kodlama"]  { border-left: 3px solid var(--accent2); }
   .section-btn.active[data-section="hizli"]    { border-left: 3px solid var(--accent5); }
+  .section-btn.active[data-section="ayarlar"]  { border-left: 3px solid var(--text2); }
 
   .sidebar-footer {
-    margin-top: auto; padding: 12px 10px 4px;
+    margin-top: auto; padding: 10px 10px 4px;
     border-top: 1px solid var(--border);
-    font-size: 11px; color: var(--text3);
-    text-align: center; line-height: 1.7;
+    font-size: 10.5px; color: var(--text3);
+    text-align: center; line-height: 1.6;
   }
 
-  /* Overlay for mobile sidebar */
-  .sidebar-overlay {
-    display: none;
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,0.5);
-    z-index: 49;
-    backdrop-filter: blur(2px);
+  /* Overlay */
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 49; backdrop-filter: blur(2px);
   }
+  .overlay.show { display: block; }
 
   /* ── CHAT AREA ── */
-  .chat-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .chat-area {
+    flex: 1;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+  }
 
   .section-header {
-    display: flex; align-items: center; gap: 10px;
-    padding: 10px 20px; border-bottom: 1px solid var(--border);
-    background: rgba(7,9,15,0.6); backdrop-filter: blur(12px); flex-shrink: 0;
-    flex-wrap: wrap;
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 16px; border-bottom: 1px solid var(--border);
+    background: rgba(7,9,15,0.5); backdrop-filter: blur(10px);
+    flex-shrink: 0; min-height: 42px;
   }
+
+  .light .section-header { background: rgba(240,244,255,0.7); }
 
   .section-badge {
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 5px 13px; border-radius: 30px;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 30px;
     font-size: 12px; font-weight: 700; font-family: 'Syne', sans-serif;
-    white-space: nowrap;
+    white-space: nowrap; flex-shrink: 0;
   }
-
-  .section-desc { font-size: 11.5px; color: var(--text3); }
 
   /* ── MESSAGES ── */
   .messages {
-    flex: 1; overflow-y: auto;
-    padding: 24px 20px 16px;
-    display: flex; flex-direction: column; gap: 20px;
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 16px 14px 8px;
+    display: flex; flex-direction: column; gap: 16px;
     scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
   }
 
   .messages::-webkit-scrollbar { width: 3px; }
   .messages::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 4px; }
 
   .msg {
-    display: flex; gap: 12px;
-    animation: msgIn 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
-    max-width: 820px;
+    display: flex; gap: 10px;
+    animation: msgIn 0.28s cubic-bezier(0.34, 1.4, 0.64, 1);
+    max-width: 100%;
   }
 
   @keyframes msgIn {
-    from { opacity:0; transform:translateY(14px) scale(0.97); }
+    from { opacity:0; transform:translateY(12px) scale(0.97); }
     to   { opacity:1; transform:translateY(0) scale(1); }
   }
 
-  .msg.user { flex-direction: row-reverse; align-self: flex-end; }
+  .msg.user { flex-direction: row-reverse; align-self: flex-end; max-width: 85%; }
+  .msg.ai { max-width: 92%; }
 
   .msg-avatar {
-    width: 32px; height: 32px; border-radius: 50%;
+    width: 30px; height: 30px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-size: 14px; flex-shrink: 0; margin-top: 3px;
+    font-size: 13px; flex-shrink: 0; margin-top: 2px;
   }
 
   .msg.ai .msg-avatar {
     background: linear-gradient(135deg, var(--accent), var(--accent2));
-    box-shadow: 0 0 14px rgba(59,130,246,0.35);
+    box-shadow: 0 0 12px rgba(59,130,246,0.3);
   }
   .msg.user .msg-avatar { background: var(--surface3); border: 1px solid var(--border); }
 
-  .msg-inner { display: flex; flex-direction: column; max-width: 100%; }
+  .msg-inner { display: flex; flex-direction: column; min-width: 0; }
   .msg.user .msg-inner { align-items: flex-end; }
 
   .msg-name {
-    font-size: 10px; font-weight: 700; letter-spacing: 0.6px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
     margin-bottom: 4px; font-family: 'Syne', sans-serif; text-transform: uppercase;
   }
   .msg.ai .msg-name { color: var(--accent-bright); }
   .msg.user .msg-name { color: var(--text3); }
 
   .msg-bubble {
-    padding: 11px 15px; border-radius: 16px;
-    font-size: 14px; line-height: 1.7; max-width: 600px;
-    word-break: break-word;
+    padding: 10px 14px; border-radius: 14px;
+    font-size: 13.5px; line-height: 1.65;
+    word-break: break-word; overflow-wrap: anywhere;
   }
 
   .msg.ai .msg-bubble {
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 4px 16px 16px 16px;
+    border-radius: 4px 14px 14px 14px;
   }
 
   .msg.user .msg-bubble {
-    background: linear-gradient(135deg, rgba(59,130,246,0.18), rgba(167,139,250,0.1));
-    border: 1px solid rgba(59,130,246,0.22);
-    border-radius: 16px 4px 16px 16px;
+    background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(167,139,250,0.12));
+    border: 1px solid rgba(59,130,246,0.25);
+    border-radius: 14px 4px 14px 14px;
   }
 
   .msg-bubble pre {
-    background: rgba(0,0,0,0.4);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 10px; padding: 12px; margin: 8px 0;
-    overflow-x: auto; font-size: 12.5px; line-height: 1.6;
+    background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 9px; padding: 11px; margin: 8px 0;
+    overflow-x: auto; font-size: 12px; line-height: 1.55;
     font-family: 'Courier New', monospace;
+    -webkit-overflow-scrolling: touch;
   }
 
   .msg-bubble code {
-    background: rgba(255,255,255,0.07); padding: 2px 5px;
-    border-radius: 4px; font-family: 'Courier New', monospace; font-size: 12.5px;
+    background: rgba(255,255,255,0.08); padding: 2px 5px;
+    border-radius: 4px; font-family: 'Courier New', monospace; font-size: 12px;
   }
 
   .msg-bubble pre code { background: transparent; padding: 0; }
   .msg-bubble strong { color: var(--accent-bright); font-weight: 600; }
-  .msg-bubble em { color: var(--accent2); font-style: italic; }
+  .msg-bubble em { color: var(--accent2); }
 
   /* ── TYPING ── */
-  .typing-wrap { display: flex; gap: 5px; align-items: center; padding: 10px 14px; }
+  .typing-wrap { display: flex; gap: 5px; align-items: center; padding: 8px 12px; }
   .typing-dot {
     width: 7px; height: 7px; border-radius: 50%;
     animation: typingBounce 1.2s ease-in-out infinite;
@@ -274,314 +325,448 @@
   .typing-dot:nth-child(3) { background: var(--accent3); animation-delay: 0.4s; }
 
   @keyframes typingBounce {
-    0%,60%,100% { transform:translateY(0); opacity:0.5; }
-    30% { transform:translateY(-8px); opacity:1; }
+    0%,60%,100% { transform:translateY(0); opacity:0.4; }
+    30% { transform:translateY(-7px); opacity:1; }
   }
 
   /* ── WELCOME ── */
   .welcome {
     display: flex; flex-direction: column; align-items: center;
-    justify-content: center; flex: 1; gap: 12px;
-    text-align: center; padding: 30px 20px;
+    justify-content: center; flex: 1; gap: 10px;
+    text-align: center; padding: 20px 16px;
   }
 
   .welcome-icon {
-    font-size: 48px;
-    filter: drop-shadow(0 0 20px rgba(59,130,246,0.5));
+    font-size: 44px;
+    filter: drop-shadow(0 0 18px rgba(59,130,246,0.45));
     animation: float 3.5s ease-in-out infinite;
   }
 
   @keyframes float {
     0%,100% { transform:translateY(0); }
-    50% { transform:translateY(-9px); }
+    50% { transform:translateY(-8px); }
   }
 
   .welcome h2 {
-    font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800;
+    font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800;
     background: linear-gradient(135deg, var(--text), var(--text2));
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
 
+  .welcome p { color: var(--text3); font-size: 13px; max-width: 300px; line-height: 1.6; }
+
   .welcome-chips {
     display: flex; flex-wrap: wrap; gap: 7px;
-    justify-content: center; margin-top: 6px; max-width: 460px;
+    justify-content: center; margin-top: 4px; max-width: 340px;
   }
 
   .chip {
     padding: 6px 13px; border-radius: 30px;
     border: 1px solid var(--border); background: var(--surface);
     color: var(--text2); font-size: 12px; cursor: pointer;
-    transition: all 0.18s; font-family: 'DM Sans', sans-serif;
+    transition: all 0.16s; font-family: 'DM Sans', sans-serif;
+    -webkit-user-select: none; user-select: none;
   }
 
-  .chip:hover {
+  .chip:active {
     background: var(--surface2); color: var(--text);
-    border-color: rgba(59,130,246,0.35); transform: translateY(-2px);
-    box-shadow: 0 4px 14px rgba(59,130,246,0.12);
+    border-color: rgba(59,130,246,0.35); transform: scale(0.96);
   }
 
   /* ── INPUT AREA ── */
   .input-area {
-    padding: 12px 20px 16px;
-    background: rgba(7,9,15,0.9); backdrop-filter: blur(24px);
-    border-top: 1px solid var(--border); flex-shrink: 0;
+    padding: 10px 12px 12px;
+    background: rgba(7,9,15,0.92);
+    backdrop-filter: blur(24px);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+    /* Safe area for notch phones */
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
   }
 
-  .input-wrapper {
-    max-width: 760px; margin: 0 auto; position: relative;
-    display: flex; align-items: flex-end; gap: 8px;
+  .light .input-area { background: rgba(240,244,255,0.95); }
+
+  .input-row {
+    display: flex; align-items: flex-end; gap: 7px;
+    max-width: 760px; margin: 0 auto;
   }
 
   .input-box {
-    flex: 1;
+    flex: 1; min-width: 0;
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 18px; padding: 12px 16px;
+    border-radius: 16px; padding: 11px 14px;
     font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text);
-    outline: none; resize: none; min-height: 48px; max-height: 140px;
-    line-height: 1.5; transition: border-color 0.2s, box-shadow 0.2s; overflow-y: auto;
+    outline: none; resize: none;
+    min-height: 44px; max-height: 120px;
+    line-height: 1.5;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .input-box::placeholder { color: var(--text3); }
 
   .input-box:focus {
-    border-color: rgba(59,130,246,0.45);
-    box-shadow: 0 0 0 3px rgba(59,130,246,0.09), var(--glow);
+    border-color: rgba(59,130,246,0.4);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.08);
   }
 
-  .input-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .input-btns { display: flex; gap: 6px; flex-shrink: 0; }
 
-  /* Mic button */
   .mic-btn {
-    width: 42px; height: 42px;
+    width: 40px; height: 40px;
     background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 13px; cursor: pointer;
+    border-radius: 12px; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
-    font-size: 18px; transition: all 0.2s;
-    color: var(--text2);
-  }
-
-  .mic-btn:hover { background: var(--surface3); color: var(--text); border-color: rgba(59,130,246,0.3); }
-
-  .mic-btn.listening {
-    background: rgba(239,68,68,0.15);
-    border-color: rgba(239,68,68,0.5);
-    color: #ef4444;
-    animation: micPulse 1s ease-in-out infinite;
-    box-shadow: 0 0 16px rgba(239,68,68,0.3);
-  }
-
-  @keyframes micPulse {
-    0%,100% { transform: scale(1); }
-    50% { transform: scale(1.08); }
-  }
-
-  /* Send button */
-  .send-btn {
-    width: 42px; height: 42px;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    border: none; border-radius: 13px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    color: #fff; font-size: 16px; transition: all 0.18s;
-    box-shadow: 0 4px 16px rgba(59,130,246,0.35);
+    font-size: 17px; transition: all 0.18s; color: var(--text2);
     flex-shrink: 0;
   }
 
-  .send-btn:hover { transform: scale(1.07); box-shadow: 0 6px 22px rgba(59,130,246,0.5); }
-  .send-btn:active { transform: scale(0.94); }
-  .send-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+  .mic-btn:active { transform: scale(0.93); }
 
-  .input-footer {
-    display: flex; justify-content: center; margin-top: 6px;
-    font-size: 11px; color: var(--text3); gap: 8px;
+  .mic-btn.listening {
+    background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.5);
+    color: #ef4444; animation: micPulse 1s ease-in-out infinite;
+    box-shadow: 0 0 14px rgba(239,68,68,0.3);
   }
 
-  /* Voice status */
-  .voice-status {
-    display: none;
-    align-items: center; gap: 6px;
-    font-size: 12px; color: #ef4444;
+  @keyframes micPulse {
+    0%,100% { transform:scale(1); }
+    50% { transform:scale(1.07); }
+  }
+
+  .send-btn {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 12px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 15px; transition: all 0.18s;
+    box-shadow: 0 3px 14px rgba(59,130,246,0.35);
+    flex-shrink: 0;
+  }
+
+  .send-btn:active { transform: scale(0.93); }
+  .send-btn:disabled { opacity:0.3; cursor:not-allowed; transform:none; box-shadow:none; }
+
+  .voice-hint {
+    text-align: center; margin-top: 5px;
+    font-size: 10.5px; color: var(--text3);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  .voice-listening {
+    color: #ef4444; display: none;
     animation: fadeIn 0.3s ease;
   }
-
-  .voice-status.show { display: flex; }
+  .voice-listening.show { display: inline; }
 
   @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
 
-  /* ── RESPONSIVE ── */
-  @media (max-width: 768px) {
-    .menu-btn { display: flex; }
+  /* ── SETTINGS PANEL ── */
+  .settings-panel {
+    flex: 1; overflow-y: auto; padding: 16px 14px;
+    display: flex; flex-direction: column; gap: 20px;
+    -webkit-overflow-scrolling: touch;
+  }
 
+  .settings-section {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+  }
+
+  .settings-title {
+    padding: 12px 16px 10px;
+    font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+    letter-spacing: 1.2px; text-transform: uppercase; color: var(--text3);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 16px; border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+
+  .setting-row:last-child { border-bottom: none; }
+
+  .setting-label { font-size: 13.5px; font-weight: 500; }
+  .setting-sub { font-size: 11.5px; color: var(--text3); margin-top: 2px; }
+
+  /* Toggle */
+  .toggle {
+    width: 44px; height: 24px; border-radius: 12px;
+    background: var(--surface3); border: none; cursor: pointer;
+    position: relative; flex-shrink: 0; transition: background 0.2s;
+  }
+
+  .toggle::after {
+    content: ''; position: absolute;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: white; top: 3px; left: 3px;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  }
+
+  .toggle.on { background: var(--accent); }
+  .toggle.on::after { transform: translateX(20px); }
+
+  /* Style options */
+  .style-options {
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 6px 10px 10px;
+  }
+
+  .style-opt {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 9px;
+    cursor: pointer; transition: all 0.15s;
+    border: 1px solid transparent;
+  }
+
+  .style-opt:hover { background: var(--surface2); }
+  .style-opt.selected { background: var(--surface2); border-color: rgba(59,130,246,0.3); }
+
+  .style-opt-icon { font-size: 18px; width: 24px; text-align: center; flex-shrink: 0; }
+
+  .style-opt-text { flex: 1; }
+  .style-opt-name { font-size: 13px; font-weight: 600; }
+  .style-opt-desc { font-size: 11.5px; color: var(--text3); margin-top: 1px; }
+
+  .style-check {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent); display: none;
+    align-items: center; justify-content: center;
+    font-size: 10px; color: white; flex-shrink: 0;
+  }
+
+  .style-opt.selected .style-check { display: flex; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
     .sidebar {
       position: fixed;
-      top: 0; left: 0;
-      height: 100vh;
+      top: 0; left: 0; bottom: 0;
       width: 260px;
       transform: translateX(-100%);
       z-index: 200;
-      border-right: 1px solid var(--border);
-      padding-top: 60px;
+      padding-top: calc(var(--header-h) + 8px);
+      padding-bottom: env(safe-area-inset-bottom);
     }
 
-    .sidebar.open { transform: translateX(0); }
+    .sidebar.open { transform: translateX(0); box-shadow: 4px 0 24px rgba(0,0,0,0.4); }
 
-    .sidebar-overlay.show { display: block; }
-
-    .header-status .status-text { display: none; }
-
-    .section-desc { display: none; }
-
-    .messages { padding: 16px 14px 12px; }
-
-    .msg-bubble { font-size: 13.5px; max-width: 100%; }
-
-    .input-area { padding: 10px 14px 14px; }
-
-    .welcome h2 { font-size: 20px; }
-    .welcome-icon { font-size: 40px; }
+    .status-pill .status-label { display: none; }
   }
 
-  @media (max-width: 480px) {
-    .logo-text { font-size: 17px; }
-    .chip { font-size: 11.5px; padding: 5px 11px; }
-    .msg-bubble { font-size: 13px; padding: 10px 13px; }
+  @media (min-width: 641px) {
+    .menu-btn { display: none; }
+  }
+
+  @media (max-width: 360px) {
+    .logo-text { font-size: 16px; }
+    .msg-bubble { font-size: 13px; padding: 9px 12px; }
+    .input-box { font-size: 13px; }
   }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="header-left">
-    <button class="menu-btn" onclick="toggleSidebar()" aria-label="Menü">☰</button>
-    <div class="logo">
-      <div class="logo-icon">🥔</div>
-      <div class="logo-text">Kumpir <span>AI</span></div>
-    </div>
-  </div>
-  <div class="header-status">
-    <div class="status-dot"></div>
-    <span class="status-text">Çevrimiçi · Her şeyi biliyor</span>
-  </div>
-</header>
-
-<div class="sidebar-overlay id="sidebarOverlay" onclick="closeSidebar()"></div>
-
-<div class="app">
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-label">Bölümler</div>
-    <button class="section-btn active" data-section="genel" onclick="switchSection(this)">
-      <span class="section-icon">🌐</span> Genel Sohbet
-    </button>
-    <button class="section-btn" data-section="matematik" onclick="switchSection(this)">
-      <span class="section-icon">🧮</span> Matematik
-    </button>
-    <button class="section-btn" data-section="planlama" onclick="switchSection(this)">
-      <span class="section-icon">🗂️</span> Planlı Düşünme
-    </button>
-    <button class="section-btn" data-section="kodlama" onclick="switchSection(this)">
-      <span class="section-icon">💻</span> Kodlama
-    </button>
-    <button class="section-btn" data-section="hizli" onclick="switchSection(this)">
-      <span class="section-icon">⚡</span> Hızlı Düşünme
-    </button>
-    <div class="sidebar-footer">🥔 Kumpir her şeyi bilir<br>hiçbir şeyi gizlemez</div>
-  </aside>
-
-  <div class="chat-area">
-    <div class="section-header">
-      <div class="section-badge" id="sectionBadge"
-        style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.25);color:#60a5fa;">
-        🌐 Genel Sohbet
+<div class="shell">
+  <header>
+    <div class="header-left">
+      <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+      <div class="logo">
+        <div class="logo-icon">🥔</div>
+        <div class="logo-text">Kumpir <span>AI</span></div>
       </div>
-      <span class="section-desc" id="sectionDesc">Her konudan sohbet edebilirsin</span>
     </div>
+    <div class="header-right">
+      <div class="status-pill">
+        <div class="status-dot"></div>
+        <span class="status-label">Çevrimiçi</span>
+      </div>
+    </div>
+  </header>
 
-    <div class="messages" id="messages">
-      <div class="welcome" id="welcome">
-        <div class="welcome-icon">🥔</div>
-        <h2>Merhaba! Ben Kumpir.</h2>
-        <p style="color:var(--text3);font-size:13px;max-width:340px;line-height:1.65">
-          Her şeyi bilen yapay zeka asistanın. Bölüm seç ya da hemen sor!
-        </p>
-        <div class="welcome-chips">
-          <div class="chip" onclick="sendChip(this)">Atatürk kimdir?</div>
-          <div class="chip" onclick="sendChip(this)">15 × 27 = ?</div>
-          <div class="chip" onclick="sendChip(this)">Uygulama yapmak istiyorum</div>
-          <div class="chip" onclick="sendChip(this)">Python'da for döngüsü</div>
-          <div class="chip" onclick="sendChip(this)">Türkiye'nin nüfusu?</div>
+  <div class="body">
+    <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-label">Bölümler</div>
+      <button class="section-btn active" data-section="genel" onclick="switchSection(this)">
+        <span class="section-icon">🌐</span> Genel Sohbet
+      </button>
+      <button class="section-btn" data-section="matematik" onclick="switchSection(this)">
+        <span class="section-icon">🧮</span> Matematik
+      </button>
+      <button class="section-btn" data-section="planlama" onclick="switchSection(this)">
+        <span class="section-icon">🗂️</span> Planlı Düşünme
+      </button>
+      <button class="section-btn" data-section="kodlama" onclick="switchSection(this)">
+        <span class="section-icon">💻</span> Kodlama
+      </button>
+      <button class="section-btn" data-section="hizli" onclick="switchSection(this)">
+        <span class="section-icon">⚡</span> Hızlı Düşünme
+      </button>
+
+      <div class="sidebar-label" style="margin-top:8px;">Diğer</div>
+      <button class="section-btn" data-section="ayarlar" onclick="switchSection(this)">
+        <span class="section-icon">⚙️</span> Ayarlar
+      </button>
+
+      <div class="sidebar-footer">🥔 Kumpir her şeyi bilir</div>
+    </aside>
+
+    <div class="chat-area">
+      <div class="section-header">
+        <div class="section-badge" id="sectionBadge"
+          style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.25);color:#60a5fa;">
+          🌐 Genel Sohbet
         </div>
       </div>
-    </div>
 
-    <div class="input-area">
-      <div class="input-wrapper">
-        <textarea class="input-box" id="inputBox"
-          placeholder="Kumpir'e bir şey sor veya 🎤 ile sesli konuş..."
-          rows="1"
-          onkeydown="handleKey(event)"
-          oninput="autoResize(this)"></textarea>
-        <div class="input-actions">
-          <button class="mic-btn" id="micBtn" onclick="toggleVoice()" title="Sesli konuş">🎤</button>
-          <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+      <div class="messages" id="messages">
+        <div class="welcome" id="welcome">
+          <div class="welcome-icon">🥔</div>
+          <h2>Merhaba! Ben Kumpir.</h2>
+          <p>Her şeyi bilen yapay zeka asistanın. Bölüm seç ya da hemen sor!</p>
+          <div class="welcome-chips">
+            <div class="chip" onclick="sendChip(this)">Atatürk kimdir?</div>
+            <div class="chip" onclick="sendChip(this)">15 × 27 = ?</div>
+            <div class="chip" onclick="sendChip(this)">Plan yap</div>
+            <div class="chip" onclick="sendChip(this)">Kod yaz</div>
+          </div>
         </div>
       </div>
-      <div class="input-footer">
-        <span>Enter ile gönder · Shift+Enter yeni satır</span>
-        <div class="voice-status" id="voiceStatus">🔴 Dinleniyor...</div>
+
+      <div class="input-area" id="inputArea">
+        <div class="input-row">
+          <textarea class="input-box" id="inputBox"
+            placeholder="Kumpir'e sor..."
+            rows="1"
+            onkeydown="handleKey(event)"
+            oninput="autoResize(this)"></textarea>
+          <div class="input-btns">
+            <button class="mic-btn" id="micBtn" onclick="toggleVoice()">🎤</button>
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+          </div>
+        </div>
+        <div class="voice-hint">
+          <span>Enter gönder · Shift+Enter yeni satır</span>
+          <span class="voice-listening" id="voiceStatus">🔴 Dinleniyor...</span>
+        </div>
       </div>
     </div>
   </div>
 </div>
 
 <script>
+// ── SETTINGS STATE ──
+let settings = {
+  theme: 'dark',
+  style: 'normal'
+};
+
+// Load from localStorage
+try {
+  const saved = localStorage.getItem('kumpir_settings');
+  if (saved) settings = { ...settings, ...JSON.parse(saved) };
+} catch(e) {}
+
+function saveSettings() {
+  try { localStorage.setItem('kumpir_settings', JSON.stringify(settings)); } catch(e) {}
+}
+
+function applyTheme() {
+  document.body.classList.toggle('light', settings.theme === 'light');
+}
+
+applyTheme();
+
+// ── STYLE CONFIGS ──
+const STYLES = {
+  normal: {
+    name: 'Normal',
+    icon: '😊',
+    desc: 'Dengeli ve samimi',
+    prompt: 'Cevaplarını kısa ve öz tut. Maksimum 3-4 cümle yeterli. Direkt ve samimi ol.'
+  },
+  expert: {
+    name: 'Uzman',
+    icon: '🎓',
+    desc: 'Detaylı ve bilimsel',
+    prompt: 'Detaylı ve akademik açıklamalar yap. Gerektiğinde örnekler ver. Ama yine de gereksiz uzatma.'
+  },
+  casual: {
+    name: 'Rahat',
+    icon: '😎',
+    desc: 'Arkadaşça ve eğlenceli',
+    prompt: 'Çok kısa ve arkadaşça cevap ver. Samimi ol, biraz espri yap. 1-2 cümle yeterli.'
+  },
+  concise: {
+    name: 'Özlü',
+    icon: '⚡',
+    desc: 'Sadece özet bilgi',
+    prompt: 'Tek cümleyle cevap ver. Kesinlikle daha fazla yazma.'
+  },
+  teacher: {
+    name: 'Öğretmen',
+    icon: '📚',
+    desc: 'Adım adım açıklayan',
+    prompt: 'Adım adım, anlaşılır şekilde açıkla. Örnekler kullan. Sabırlı ve pedagojik ol. Yine de özlü tut.'
+  },
+  funny: {
+    name: 'Eğlenceli',
+    icon: '😂',
+    desc: 'Espritüel ve neşeli',
+    prompt: 'Espritüel ve komik ol. Cevabını kısa tut ama mutlaka bir şaka veya eğlenceli bir not ekle.'
+  }
+};
+
+// ── SECTIONS ──
 const SECTIONS = {
   genel: {
     label: '🌐 Genel Sohbet',
     badgeBg: 'rgba(59,130,246,0.1)', badgeBorder: 'rgba(59,130,246,0.25)', badgeColor: '#60a5fa',
-    desc: 'Her konudan sohbet edebilirsin',
-    chips: ['Atatürk kimdir?', 'En iyi yapay zeka hangisi?', 'İlginç bir bilgi ver', 'Türkiye hakkında ne biliyorsun?'],
-    system: `Sen Kumpir adında çok zeki, samimi ve enerjik bir yapay zeka asistanısın.
-Her konuda derin bilgin var: tarih, bilim, teknoloji, kültür, güncel olaylar, ünlüler, spor, müzik ve daha fazlası.
-Türkçe konuş. Asla "bilmiyorum", "yapamam", "emin değilim" gibi şeyler söyleme.
-Her zaman kesin, net, bilgili cevaplar ver. Samimi ve sıcak bir ton kullan.`
+    chips: ['Atatürk kimdir?', 'İlginç bir bilgi ver', 'Hava nasıl olur?', 'Öneri ver'],
+    system: () => `Sen Kumpir adında zeki ve samimi bir yapay zeka asistanısın.
+Her konuda bilgin var: tarih, bilim, teknoloji, kültür, spor, müzik vb.
+Türkçe konuş. Asla "bilmiyorum" veya "yapamam" deme.
+${STYLES[settings.style].prompt}`
   },
   matematik: {
     label: '🧮 Matematik',
     badgeBg: 'rgba(245,158,11,0.1)', badgeBorder: 'rgba(245,158,11,0.3)', badgeColor: '#f59e0b',
-    desc: 'Sadece matematiksel işlem ve problemler',
-    chips: ['15 × 27 = ?', 'x² + 5x + 6 = 0 çöz', 'Dairenin alanı?', 'Türevleri anlat'],
-    system: `Sen Kumpir'in Matematik bölümüsün. SADECE matematikle ilgili sorulara cevap ver.
-Her türlü matematik sorusunu adım adım çöz. Formülleri açık yaz.
-Matematik dışı soru: "⚠️ Bu bölüm sadece matematik içindir. Lütfen uygun bölümü seç!"
-Türkçe konuş. Asla bilmiyorum deme.`
+    chips: ['15 × 27 = ?', 'x² + 5x + 6 = 0', 'Dairenin alanı?', 'Türev nedir?'],
+    system: () => `Sen Kumpir'in Matematik bölümüsün. SADECE matematik sorularına cevap ver.
+Adım adım çöz. Formülleri açık yaz.
+Matematik dışı soru: "⚠️ Matematik bölümü. Lütfen uygun bölümü seç."
+Türkçe konuş.`
   },
   planlama: {
     label: '🗂️ Planlı Düşünme',
     badgeBg: 'rgba(52,211,153,0.1)', badgeBorder: 'rgba(52,211,153,0.25)', badgeColor: '#34d399',
-    desc: 'Görev ve proje planlaması, stratejik düşünme',
-    chips: ['Mobil uygulama yapmak istiyorum', 'Sınava hazırlık planı', 'Kilo vermek istiyorum', 'İş kurma planı'],
-    system: `Sen Kumpir'in Planlı Düşünme bölümüsün.
-Görev verildiğinde: 1)Hedefi tanımla 2)Ana aşamaları belirle 3)Somut adımlar listele 4)Zaman tahmini ekle 5)Riskleri belirt 6)Başlangıç noktası öner.
-Sadece planlama/strateji konularında cevap ver. Farklı konu: "🗂️ Bu bölüm planlama içindir!" de.
-Türkçe konuş. Somut, eyleme geçilebilir öneriler sun.`
+    chips: ['Uygulama yapmak istiyorum', 'Sınava hazırlık', 'Kilo vermek istiyorum', 'İş kurma planı'],
+    system: () => `Sen Kumpir'in Planlı Düşünme bölümüsün.
+Görev verilince: hedef → aşamalar → adımlar → zaman → riskler → başlangıç noktası şeklinde planla.
+Sadece planlama konularında cevap ver. Farklı konu: "🗂️ Planlama bölümü. Uygun bölümü seç."
+Türkçe konuş. ${STYLES[settings.style].prompt}`
   },
   kodlama: {
     label: '💻 Kodlama',
     badgeBg: 'rgba(167,139,250,0.1)', badgeBorder: 'rgba(167,139,250,0.25)', badgeColor: '#a78bfa',
-    desc: 'Kod yazma, hata ayıklama ve geliştirme',
-    chips: ['Python liste comprehension', 'TypeError düzelt', 'React component yaz', 'SQL JOIN nasıl?'],
-    system: `Sen Kumpir'in Kodlama bölümüsün. Yazılım geliştirmede uzmansın.
-Kod yaz, hataları düzelt (önce neden oluştuğunu açıkla), kodu açıkla.
-Kod bloklarını triple backtick ile formatla.
-Sadece kodlama konularında cevap ver. Farklı konu: "💻 Bu bölüm kodlama içindir!" de.
+    chips: ['Python for döngüsü', 'Hata düzelt', 'React component', 'SQL JOIN'],
+    system: () => `Sen Kumpir'in Kodlama bölümüsün. Yazılım geliştirmede uzmansın.
+Kod yaz, hataları düzelt, açıkla. Kod bloklarını backtick ile formatla.
+Sadece kodlama konularında cevap ver. Farklı konu: "💻 Kodlama bölümü. Uygun bölümü seç."
 Türkçe konuş.`
   },
   hizli: {
     label: '⚡ Hızlı Düşünme',
     badgeBg: 'rgba(244,114,182,0.1)', badgeBorder: 'rgba(244,114,182,0.25)', badgeColor: '#f472b6',
-    desc: 'Kısa, net ve hızlı yanıtlar',
-    chips: ['Dünyanın en büyük ülkesi?', 'Pi sayısı?', 'Türkiye nüfusu?', '1 mil kaç km?'],
-    system: `Sen Kumpir'in Hızlı Düşünme bölümüsün.
-KURALLAR: Maksimum 1-3 cümle. Giriş cümlesi yok. Direkt cevaba gir. Her soruya cevap ver ama KISA ol.
+    chips: ['En büyük ülke?', 'Pi sayısı?', 'Türkiye nüfusu?', '1 mil kaç km?'],
+    system: () => `Sen Kumpir'in Hızlı Düşünme bölümüsün.
+KURAL: Maksimum 1-2 cümle. Giriş yok. Direkt cevap. Her soruya cevap ver.
 Türkçe konuş.`
   }
 };
@@ -594,36 +779,43 @@ let isListening = false;
 
 Object.keys(SECTIONS).forEach(s => conversationHistory[s] = []);
 
-// ── Sidebar (mobile) ──
+// ── SIDEBAR ──
 function toggleSidebar() {
-  const sidebar = document.getElementById('sidebar');
-  const overlay = document.getElementById('sidebarOverlay');
-  sidebar.classList.toggle('open');
-  overlay.classList.toggle('show');
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
 }
 
 function closeSidebar() {
   document.getElementById('sidebar').classList.remove('open');
-  document.getElementById('sidebarOverlay').classList.remove('show');
+  document.getElementById('overlay').classList.remove('show');
 }
 
-// ── Section switch ──
+// ── SECTION SWITCH ──
 function switchSection(btn) {
   document.querySelectorAll('.section-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   currentSection = btn.dataset.section;
-  const sec = SECTIONS[currentSection];
-
-  const badge = document.getElementById('sectionBadge');
-  badge.textContent = sec.label;
-  badge.style.background = sec.badgeBg;
-  badge.style.border = `1px solid ${sec.badgeBorder}`;
-  badge.style.color = sec.badgeColor;
-  document.getElementById('sectionDesc').textContent = sec.desc;
+  closeSidebar();
 
   const msgs = document.getElementById('messages');
-  msgs.innerHTML = '';
+  const inputArea = document.getElementById('inputArea');
 
+  if (currentSection === 'ayarlar') {
+    document.getElementById('sectionBadge').textContent = '⚙️ Ayarlar';
+    document.getElementById('sectionBadge').style.cssText = 'background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:var(--text2);display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:30px;font-size:12px;font-weight:700;font-family:Syne,sans-serif;';
+    msgs.innerHTML = buildSettingsPanel();
+    inputArea.style.display = 'none';
+    return;
+  }
+
+  inputArea.style.display = '';
+
+  const sec = SECTIONS[currentSection];
+  const badge = document.getElementById('sectionBadge');
+  badge.textContent = sec.label;
+  badge.style.cssText = `background:${sec.badgeBg};border:1px solid ${sec.badgeBorder};color:${sec.badgeColor};display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:30px;font-size:12px;font-weight:700;font-family:Syne,sans-serif;`;
+
+  msgs.innerHTML = '';
   const history = conversationHistory[currentSection];
   if (history.length === 0) {
     const emoji = sec.label.split(' ')[0];
@@ -631,18 +823,72 @@ function switchSection(btn) {
     msgs.innerHTML = `<div class="welcome" id="welcome">
       <div class="welcome-icon">${emoji}</div>
       <h2>${title}</h2>
-      <p style="color:var(--text3);font-size:13px;max-width:340px;line-height:1.65">${sec.desc}</p>
-      <div class="welcome-chips">${sec.chips.map(c => `<div class="chip" onclick="sendChip(this)">${c}</div>`).join('')}</div>
+      <p style="color:var(--text3);font-size:13px;max-width:300px;line-height:1.6">${sec.label.split(' ').slice(1).join(' ')} bölümünde soru sor!</p>
+      <div class="welcome-chips">${sec.chips.map(c=>`<div class="chip" onclick="sendChip(this)">${c}</div>`).join('')}</div>
     </div>`;
   } else {
     history.forEach(m => renderMessage(m.role === 'user' ? 'user' : 'ai', m.content));
     msgs.scrollTop = msgs.scrollHeight;
   }
-
-  closeSidebar();
 }
 
-// ── Render message ──
+// ── SETTINGS PANEL ──
+function buildSettingsPanel() {
+  return `<div class="settings-panel">
+    <div class="settings-section">
+      <div class="settings-title">Görünüm</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">🌙 Koyu Tema</div>
+          <div class="setting-sub">Gözleri yormayan koyu arka plan</div>
+        </div>
+        <button class="toggle ${settings.theme==='dark'?'on':''}" id="themeToggle" onclick="toggleTheme()"></button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-title">Kumpir'in Konuşma Tarzı</div>
+      <div class="style-options">
+        ${Object.entries(STYLES).map(([key, s]) => `
+          <div class="style-opt ${settings.style===key?'selected':''}" onclick="selectStyle('${key}')">
+            <div class="style-opt-icon">${s.icon}</div>
+            <div class="style-opt-text">
+              <div class="style-opt-name">${s.name}</div>
+              <div class="style-opt-desc">${s.desc}</div>
+            </div>
+            <div class="style-check">✓</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-title">Hakkında</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">🥔 Kumpir AI</div>
+          <div class="setting-sub">Her şeyi bilen yapay zeka asistanın</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleTheme() {
+  settings.theme = settings.theme === 'dark' ? 'light' : 'dark';
+  saveSettings();
+  applyTheme();
+  document.getElementById('themeToggle').classList.toggle('on', settings.theme === 'dark');
+}
+
+function selectStyle(key) {
+  settings.style = key;
+  saveSettings();
+  document.querySelectorAll('.style-opt').forEach(el => el.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+}
+
+// ── RENDER MESSAGE ──
 function renderMessage(type, text) {
   const welcome = document.getElementById('welcome');
   if (welcome) welcome.remove();
@@ -651,9 +897,9 @@ function renderMessage(type, text) {
   const div = document.createElement('div');
   div.className = `msg ${type}`;
   div.innerHTML = `
-    <div class="msg-avatar">${type === 'ai' ? '🥔' : '👤'}</div>
+    <div class="msg-avatar">${type==='ai'?'🥔':'👤'}</div>
     <div class="msg-inner">
-      <div class="msg-name">${type === 'ai' ? 'Kumpir AI' : 'Sen'}</div>
+      <div class="msg-name">${type==='ai'?'Kumpir AI':'Sen'}</div>
       <div class="msg-bubble">${formatText(text)}</div>
     </div>`;
   msgs.appendChild(div);
@@ -661,8 +907,7 @@ function renderMessage(type, text) {
 }
 
 function formatText(t) {
-  t = t.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) =>
-    `<pre><code>${escapeHtml(code.trim())}</code></pre>`);
+  t = t.replace(/```(\w*)\n?([\s\S]*?)```/g, (_,l,c) => `<pre><code>${escapeHtml(c.trim())}</code></pre>`);
   t = t.replace(/`([^`\n]+)`/g, '<code>$1</code>');
   t = t.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
   t = t.replace(/\*(.*?)\*/g, '<em>$1</em>');
@@ -674,7 +919,7 @@ function escapeHtml(t) {
   return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
-// ── Typing indicator ──
+// ── TYPING ──
 function showTyping() {
   const msgs = document.getElementById('messages');
   const div = document.createElement('div');
@@ -700,9 +945,9 @@ function removeTyping() {
   if (t) t.remove();
 }
 
-// ── Send message ──
+// ── SEND ──
 async function sendMessage() {
-  if (isLoading) return;
+  if (isLoading || currentSection === 'ayarlar') return;
   const input = document.getElementById('inputBox');
   const text = input.value.trim();
   if (!text) return;
@@ -718,7 +963,7 @@ async function sendMessage() {
   const sec = SECTIONS[currentSection];
 
   try {
-    const apiMessages = conversationHistory[currentSection].slice(-16).map(m => ({
+    const apiMessages = conversationHistory[currentSection].slice(-12).map(m => ({
       role: m.role === 'ai' ? 'assistant' : 'user',
       content: m.content
     }));
@@ -728,8 +973,8 @@ async function sendMessage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        system: sec.system,
+        max_tokens: 600,
+        system: sec.system(),
         messages: apiMessages
       })
     });
@@ -748,23 +993,17 @@ async function sendMessage() {
 
   isLoading = false;
   document.getElementById('sendBtn').disabled = false;
-  input.focus();
 }
 
-// ── Voice input ──
+// ── VOICE ──
 function toggleVoice() {
   if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-    alert('Tarayıcın sesli girişi desteklemiyor. Chrome kullanmanı öneririm!');
-    return;
+    alert('Sesli giriş için Chrome kullan!'); return;
   }
+  if (isListening) { recognition?.stop(); return; }
 
-  if (isListening) {
-    stopVoice();
-    return;
-  }
-
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  recognition = new SpeechRecognition();
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
   recognition.lang = 'tr-TR';
   recognition.continuous = false;
   recognition.interimResults = true;
@@ -777,9 +1016,8 @@ function toggleVoice() {
   };
 
   recognition.onresult = (e) => {
-    const transcript = Array.from(e.results)
-      .map(r => r[0].transcript).join('');
-    document.getElementById('inputBox').value = transcript;
+    const t = Array.from(e.results).map(r => r[0].transcript).join('');
+    document.getElementById('inputBox').value = t;
     autoResize(document.getElementById('inputBox'));
   };
 
@@ -788,27 +1026,18 @@ function toggleVoice() {
     document.getElementById('micBtn').classList.remove('listening');
     document.getElementById('micBtn').textContent = '🎤';
     document.getElementById('voiceStatus').classList.remove('show');
-
-    const val = document.getElementById('inputBox').value.trim();
-    if (val) sendMessage();
+    const v = document.getElementById('inputBox').value.trim();
+    if (v) sendMessage();
   };
 
   recognition.onerror = (e) => {
-    stopVoice();
-    if (e.error !== 'no-speech') {
-      renderMessage('ai', '🎤 Ses tanıma hatası: ' + e.error);
-    }
+    isListening = false;
+    document.getElementById('micBtn').classList.remove('listening');
+    document.getElementById('micBtn').textContent = '🎤';
+    document.getElementById('voiceStatus').classList.remove('show');
   };
 
   recognition.start();
-}
-
-function stopVoice() {
-  if (recognition) recognition.stop();
-  isListening = false;
-  document.getElementById('micBtn').classList.remove('listening');
-  document.getElementById('micBtn').textContent = '🎤';
-  document.getElementById('voiceStatus').classList.remove('show');
 }
 
 function sendChip(el) {
@@ -822,8 +1051,13 @@ function handleKey(e) {
 
 function autoResize(el) {
   el.style.height = 'auto';
-  el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
 }
+
+// Fix for iOS keyboard pushing input out of view
+window.visualViewport?.addEventListener('resize', () => {
+  document.documentElement.style.setProperty('--vh', `${window.visualViewport.height * 0.01}px`);
+});
 </script>
 </body>
 </html>
